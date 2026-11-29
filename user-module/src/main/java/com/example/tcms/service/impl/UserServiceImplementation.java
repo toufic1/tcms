@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,10 +25,12 @@ public class UserServiceImplementation implements UserService {
     private static final Logger log = LoggerFactory.getLogger(UserServiceImplementation.class);
     private UserRepository userRepository;
     private UserMapperImpl userMapper;
+    private PasswordEncoder passwordEncoder;
 
-    public UserServiceImplementation(UserRepository userRepository, UserMapperImpl userMapper) {
+    public UserServiceImplementation(UserRepository userRepository, UserMapperImpl userMapper, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.passwordEncoder=passwordEncoder;
     }
 
     @Override
@@ -41,7 +44,7 @@ public class UserServiceImplementation implements UserService {
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .email(request.getEmail())
-                .password(request.getPassword())
+                .password(passwordEncoder.encode(request.getPassword()))
                 .role(request.getRole())
                 .active(true)
                 .isDeleted(false)
