@@ -78,7 +78,7 @@ public class UserServiceImplementation implements UserService {
     @Override
     @CachePut(value = "users", key = "#id")
     public UserResponse update(String id, UpdateUserRequest request) {
-        User user = userRepository.findById(id)
+        User user = userRepository.findByIdAndIsDeletedFalse(id)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
         if (request.getFirstName() != null) {
@@ -104,7 +104,7 @@ public class UserServiceImplementation implements UserService {
     @Override
     @CacheEvict(value = "users",key = "#id")
     public void delete(String id) {
-        Optional<User> user = userRepository.findById(id);
+        Optional<User> user = userRepository.findByIdAndIsDeletedFalse(id);
         if (!user.isPresent()) {
             log.info("User with id --> {} is not available",id);
             throw new NotFoundException("User not found");
