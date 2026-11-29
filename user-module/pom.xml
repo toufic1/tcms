@@ -53,6 +53,13 @@
 			<artifactId>lib-core</artifactId>
 		</dependency>
 
+		<!-- Tests: JUnit, Mockito, AssertJ. Scope "test" = only for the tests, never inside the jar -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 	</dependencies>
 
 </project>
