@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
@@ -39,6 +40,9 @@ class UserServiceImplementationTest {
 
     @InjectMocks
     private UserServiceImplementation userService;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
 
     // ---------- test data ----------
 
@@ -192,5 +196,27 @@ class UserServiceImplementationTest {
         when(userRepository.findByIdAndIsDeletedFalse("u1")).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> userService.delete("u1"));
+    }
+
+    @Test
+    void create_storesTheHash_neverThePlainPassword() {
+        when(passwordEncoder.encode("secret1")).thenReturn("{bcrypt}HASHED");
+
+        userService.create(validCreateRequest());
+
+        ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(saved.capture());
+        assertEquals("{bcrypt}HASHED", saved.getValue().getPassword());
+        verify(passwordEncoder).encode("secret1");
+
+    }
+
+    @Test
+    void create_doesNotHash_whenUserAlreadyExists() {
+        when(userRepository.existsByEmail("jdoe@test.com")).thenReturn(true);
+
+        assertThrows(DuplicateException.class, () -> userService.create(validCreateRequest()));
+
+        verify(passwordEncoder, never()).encode(any());
     }
 }
